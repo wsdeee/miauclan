@@ -18,6 +18,8 @@
     founders: "founders.html",
     contact: "contact.html"
   };
+  const featureFiles = { chat: "/chat.js", shop: "/shop.js" };
+  const featureLoads = new Map();
   const icons = {
     computer: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M3 4h26v19H3z"/><path fill="#000080" d="M5 6h22v15H5z"/><path fill="#d4d0c8" stroke="#111" d="M12 23h8v4h4v2H8v-2h4z"/></svg>',
     chat: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M4 5h24v18H15l-7 6v-6H4z"/><path stroke="#000080" stroke-width="2" d="M8 11h16M8 16h12"/></svg>',
@@ -28,6 +30,10 @@
   };
   const openWindows = new Map();
   let nextZIndex = 10;
+  let listenersBound = false;
+  let taskbarListenerBound = false;
+  let taskbarWindowsElement = null;
+  let clockTimer = 0;
 
   function emitOpen(programId) {
     document.dispatchEvent(new CustomEvent("miau:open-program", {
@@ -225,7 +231,14 @@
       if (!response.ok) throw new Error("HTTP " + response.status);
       state.body.innerHTML = await response.text();
       state.body.dataset.loaded = "true";
+      if (featureFiles[programId]) {
+        await loadFeature(programId);
+        if (!state.element.isConnected) return;
+        if (programId === "chat") window.MiauChat.init(state.body);
+        if (programId === "shop") window.MiauShop.init(state.body);
+      }
     } catch (error) {
+      if (!state.element.isConnected) return;
       state.body.replaceChildren();
       const message = document.createElement("p");
       message.className = "window-error";
@@ -236,8 +249,25 @@
     }
   }
 
+  function loadFeature(programId) {
+    if (featureLoads.has(programId)) return featureLoads.get(programId);
+    const loading = new Promise(function (resolve, reject) {
+      const script = document.createElement("script");
+      script.src = featureFiles[programId];
+      script.onload = resolve;
+      script.onerror = function () {
+        featureLoads.delete(programId);
+        reject(new Error("Sovelluskoodin lataus epäonnistui."));
+      };
+      document.head.appendChild(script);
+    });
+    featureLoads.set(programId, loading);
+    return loading;
+  }
+
   function onKeydown(event) {
     if (event.key !== "Escape") return;
+    if (event.target.closest && event.target.closest("dialog[open]")) return;
     const menu = document.getElementById("startMenu");
     const startButton = document.getElementById("startButton");
     if (menu && !menu.hidden) {
@@ -284,7 +314,8 @@
       clock.textContent = now.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
     }
     updateClock();
-    window.setInterval(updateClock, 30000);
+    if (clockTimer) window.clearInterval(clockTimer);
+    clockTimer = window.setInterval(updateClock, 30000);
 
     const menu = document.createElement("div");
     menu.id = "startMenu";
@@ -336,30 +367,35 @@
         startButton.setAttribute("aria-expanded", "false");
       }
     });
-    document.addEventListener("miau:windows-changed", function (event) {
-      buttons.replaceChildren();
-      event.detail.forEach(function (item) {
-        const button = document.createElement("button");
-        button.className = "taskbar-window";
-        button.type = "button";
-        button.dataset.program = item.id;
-        button.textContent = item.title;
-        button.title = item.title;
-        button.setAttribute("aria-pressed", String(item.active));
-        if (item.active) button.classList.add("is-active");
-        if (item.minimized) button.classList.add("is-minimized");
-        button.addEventListener("click", function () {
-          const state = openWindows.get(item.id);
-          if (!state) return;
-          if (state.element.classList.contains("is-active")) {
-            setWindowAction(state, "minimize");
-          } else {
-            focusWindow(state);
-          }
+    taskbarWindowsElement = buttons;
+    if (!taskbarListenerBound) {
+      document.addEventListener("miau:windows-changed", function (event) {
+        if (!taskbarWindowsElement) return;
+        taskbarWindowsElement.replaceChildren();
+        event.detail.forEach(function (item) {
+          const button = document.createElement("button");
+          button.className = "taskbar-window";
+          button.type = "button";
+          button.dataset.program = item.id;
+          button.textContent = item.title;
+          button.title = item.title;
+          button.setAttribute("aria-pressed", String(item.active));
+          if (item.active) button.classList.add("is-active");
+          if (item.minimized) button.classList.add("is-minimized");
+          button.addEventListener("click", function () {
+            const state = openWindows.get(item.id);
+            if (!state) return;
+            if (state.element.classList.contains("is-active")) {
+              setWindowAction(state, "minimize");
+            } else {
+              focusWindow(state);
+            }
+          });
+          taskbarWindowsElement.appendChild(button);
         });
-        buttons.appendChild(button);
       });
-    });
+      taskbarListenerBound = true;
+    }
 
     taskbar.append(startButton, buttons, clock);
     desktop.append(taskbar, menu);
@@ -391,6 +427,8 @@
   function init() {
     const root = document.getElementById("app");
     if (!root || root.querySelector(".desktop")) return;
+    openWindows.clear();
+    nextZIndex = 10;
 
     const desktop = document.createElement("main");
     desktop.id = "desktop";
@@ -417,10 +455,13 @@
     desktop.append(shortcutGrid, windows, status);
     createTaskbar(desktop);
     root.replaceChildren(desktop);
-    document.addEventListener("miau:open-program", function (event) {
-      openProgram(event.detail.id);
-    });
-    document.addEventListener("keydown", onKeydown);
+    if (!listenersBound) {
+      document.addEventListener("miau:open-program", function (event) {
+        openProgram(event.detail.id);
+      });
+      document.addEventListener("keydown", onKeydown);
+      listenersBound = true;
+    }
   }
 
   window.MiauDesktop = { init: init, openProgram: openProgram, routeForPath: routeForPath };

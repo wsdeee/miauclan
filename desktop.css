@@ -303,3 +303,85 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .start-menu { bottom: 48px; }
   .window-layer { inset: 0 0 46px; }
 }
+.login-screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 18px;
+  background: #050505;
+  color: #e5e5e5;
+  font: 12px var(--font-mono);
+}
+.login-window {
+  width: min(440px, 100%);
+  border: 2px solid;
+  border-color: #e8e8e8 #3b3b3b #3b3b3b #e8e8e8;
+  background: #c0c0c0;
+  color: #111;
+  box-shadow: 4px 4px 0 #000;
+}
+.login-titlebar {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  background: var(--navy);
+  color: #fff;
+  font: bold 12px var(--font-ui);
+}
+.login-titlebar img { width: 18px; height: 18px; object-fit: contain; }
+.login-body { padding: clamp(18px, 5vw, 28px); }
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid #8a8a8a;
+}
+.login-brand img { width: 54px; height: 54px; object-fit: contain; }
+.login-brand h1 { margin: 0; font: bold clamp(18px, 5vw, 24px) var(--font-mono); letter-spacing: .04em; }
+.login-copy { margin: 18px 0; color: #222; line-height: 1.5; }
+.login-copy strong { display: block; margin-bottom: 5px; font: bold 12px var(--font-mono); }
+.login-form { display: grid; gap: 8px; }
+.login-form label { font: bold 12px var(--font-ui); }
+.login-input {
+  width: 100%;
+  min-height: 37px;
+  padding: 7px 9px;
+  border: 2px solid;
+  border-color: #555 #fff #fff #555;
+  border-radius: 0;
+  background: #090909;
+  color: #eaeaea;
+  font: 14px var(--font-mono);
+}
+.login-submit {
+  justify-self: end;
+  min-width: 94px;
+  min-height: 32px;
+  margin-top: 8px;
+  padding: 5px 13px;
+  border: 2px solid;
+  border-color: #fff #555 #555 #fff;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #111;
+  font: bold 12px var(--font-ui);
+  cursor: default;
+}
+.login-submit:active {
+  border-color: #555 #fff #fff #555;
+  padding: 6px 12px 4px 14px;
+}
+.login-error { min-height: 17px; margin: 12px 0 0; color: #800000; font: bold 11px var(--font-mono); }
+.login-error:empty { visibility: hidden; }
+.login-window.is-shaking { animation: login-shake .28s steps(3, end); }
+@keyframes login-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+@media (max-width: 380px) {
+  .login-screen { padding: 10px; }
+  .login-body { padding: 17px; }
+  .login-brand img { width: 44px; height: 44px; }
+}
