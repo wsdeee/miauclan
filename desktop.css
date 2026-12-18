@@ -98,3 +98,89 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .desktop-shortcut { width: 76px; min-height: 68px; }
   .desktop-status { right: 8px; bottom: 58px; }
 }
+.window-layer {
+  position: absolute;
+  inset: 0 0 48px;
+  pointer-events: none;
+}
+.program-window {
+  position: absolute;
+  display: flex;
+  width: min(700px, calc(100vw - 190px));
+  height: min(570px, calc(100vh - 88px));
+  min-width: min(280px, calc(100vw - 20px));
+  min-height: 220px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid;
+  border-color: var(--panel-light) var(--ink) var(--ink) var(--panel-light);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 #0008;
+  pointer-events: auto;
+}
+.program-window.is-maximized { inset: 6px !important; width: auto !important; height: auto !important; }
+.window-titlebar {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 4px 3px 7px;
+  background: #555;
+  color: #fff;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.program-window.is-active .window-titlebar { background: var(--navy); }
+.window-title {
+  overflow: hidden;
+  font: bold 12px var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.window-controls { display: flex; flex: none; gap: 3px; }
+.window-control {
+  display: grid;
+  width: 21px;
+  height: 20px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid;
+  border-color: var(--panel-light) var(--ink) var(--ink) var(--panel-light);
+  background: var(--panel);
+  color: var(--ink);
+  font: bold 12px/1 var(--font-ui);
+  cursor: default;
+}
+.window-control:active {
+  border-color: var(--ink) var(--panel-light) var(--panel-light) var(--ink);
+  padding: 1px 0 0 1px;
+}
+.window-body {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid #404040;
+  background: #080808;
+  color: #eee;
+  overscroll-behavior: contain;
+}
+.window-loading, .window-error {
+  margin: 0;
+  padding: 20px;
+  color: #eee;
+  font: 12px/1.5 var(--font-mono);
+}
+.program-window.is-minimized { display: none; }
+@media (max-width: 520px) {
+  .window-layer { inset: 0 0 50px; }
+  .program-window {
+    left: 8px !important;
+    top: 8px !important;
+    width: calc(100vw - 16px) !important;
+    height: calc(100% - 16px) !important;
+    min-width: 0;
+    min-height: 180px;
+  }
+}

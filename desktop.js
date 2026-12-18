@@ -10,6 +10,14 @@
     { id: "contact", label: "Yhteystiedot", icon: "mail" }
   ];
 
+  const contentFiles = {
+    home: "home.html",
+    chat: "chat.html",
+    shop: "shop.html",
+    about: "about.html",
+    founders: "founders.html",
+    contact: "contact.html"
+  };
   const icons = {
     computer: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M3 4h26v19H3z"/><path fill="#000080" d="M5 6h22v15H5z"/><path fill="#d4d0c8" stroke="#111" d="M12 23h8v4h4v2H8v-2h4z"/></svg>',
     chat: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M4 5h24v18H15l-7 6v-6H4z"/><path stroke="#000080" stroke-width="2" d="M8 11h16M8 16h12"/></svg>',
@@ -18,11 +26,225 @@
     people: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="10" r="5" fill="#e1ba91" stroke="#111"/><circle cx="23" cy="12" r="4" fill="#e1ba91" stroke="#111"/><path fill="#000080" stroke="#111" d="M2 28v-4a9 9 0 0 1 18 0v4z"/><path fill="#800000" stroke="#111" d="M19 27v-3a7 7 0 0 1 12 0v3z"/></svg>',
     mail: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d4d0c8" stroke="#111" d="M3 7h26v19H3z"/><path fill="none" stroke="#000080" stroke-width="2" d="m4 8 12 10L28 8M4 25l9-8m15 8-9-8"/></svg>'
   };
+  const openWindows = new Map();
+  let nextZIndex = 10;
 
   function emitOpen(programId) {
     document.dispatchEvent(new CustomEvent("miau:open-program", {
       detail: { id: programId }
     }));
+  }
+
+  function getProgram(programId) {
+    return programs.find(function (program) {
+      return program.id === programId;
+    });
+  }
+
+  function announceWindowChange() {
+    document.dispatchEvent(new CustomEvent("miau:windows-changed", {
+      detail: Array.from(openWindows.entries()).map(function (entry) {
+        return {
+          id: entry[0],
+          title: entry[1].program.label,
+          minimized: entry[1].element.classList.contains("is-minimized"),
+          active: entry[1].element.classList.contains("is-active")
+        };
+      })
+    }));
+  }
+
+  function focusWindow(state) {
+    openWindows.forEach(function (windowState) {
+      windowState.element.classList.remove("is-active");
+    });
+    state.element.classList.remove("is-minimized");
+    state.element.classList.add("is-active");
+    state.element.style.zIndex = String(++nextZIndex);
+    state.element.focus({ preventScroll: true });
+    announceWindowChange();
+  }
+
+  function closeWindow(state) {
+    state.element.remove();
+    openWindows.delete(state.program.id);
+    announceWindowChange();
+  }
+
+  function setWindowAction(state, action) {
+    if (action === "close") {
+      closeWindow(state);
+      return;
+    }
+    if (action === "minimize") {
+      state.element.classList.remove("is-active");
+      state.element.classList.add("is-minimized");
+      announceWindowChange();
+      return;
+    }
+    if (action === "maximize") {
+      if (state.element.classList.contains("is-maximized")) {
+        state.element.classList.remove("is-maximized");
+        state.element.style.left = state.previousBounds.left;
+        state.element.style.top = state.previousBounds.top;
+        state.element.style.width = state.previousBounds.width;
+        state.element.style.height = state.previousBounds.height;
+      } else {
+        state.previousBounds = {
+          left: state.element.style.left,
+          top: state.element.style.top,
+          width: state.element.style.width,
+          height: state.element.style.height
+        };
+        state.element.classList.add("is-maximized");
+      }
+      focusWindow(state);
+    }
+  }
+
+  function beginDrag(event, state) {
+    if (event.button !== 0 || event.target.closest("button")) return;
+    if (state.element.classList.contains("is-maximized")) return;
+    const bounds = state.element.getBoundingClientRect();
+    const layer = state.element.parentElement.getBoundingClientRect();
+    const offsetX = event.clientX - bounds.left;
+    const offsetY = event.clientY - bounds.top;
+
+    function move(moveEvent) {
+      const maxLeft = Math.max(0, layer.width - state.element.offsetWidth);
+      const maxTop = Math.max(0, layer.height - state.element.offsetHeight);
+      const left = Math.min(maxLeft, Math.max(0, moveEvent.clientX - layer.left - offsetX));
+      const top = Math.min(maxTop, Math.max(0, moveEvent.clientY - layer.top - offsetY));
+      state.element.style.left = left + "px";
+      state.element.style.top = top + "px";
+    }
+
+    function stop() {
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", stop);
+      document.removeEventListener("pointercancel", stop);
+    }
+
+    event.preventDefault();
+    focusWindow(state);
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", stop, { once: true });
+    document.addEventListener("pointercancel", stop, { once: true });
+  }
+
+  function createWindow(program, layer) {
+    const windowElement = document.createElement("section");
+    windowElement.className = "program-window is-active";
+    windowElement.tabIndex = -1;
+    windowElement.setAttribute("role", "dialog");
+    windowElement.setAttribute("aria-label", program.label);
+    windowElement.style.left = Math.max(12, 118 + (openWindows.size % 5) * 28) + "px";
+    windowElement.style.top = Math.max(12, 24 + (openWindows.size % 5) * 26) + "px";
+    windowElement.style.zIndex = String(++nextZIndex);
+
+    const titlebar = document.createElement("header");
+    titlebar.className = "window-titlebar";
+    const title = document.createElement("span");
+    title.className = "window-title";
+    title.textContent = program.label + " — miau clan.";
+
+    const controls = document.createElement("div");
+    controls.className = "window-controls";
+    [
+      { action: "minimize", label: "Minimoi", text: "_" },
+      { action: "maximize", label: "Suurenna", text: "□" },
+      { action: "close", label: "Sulje", text: "×" }
+    ].forEach(function (control) {
+      const button = document.createElement("button");
+      button.className = "window-control";
+      button.type = "button";
+      button.dataset.windowAction = control.action;
+      button.setAttribute("aria-label", control.label);
+      button.textContent = control.text;
+      controls.appendChild(button);
+    });
+    titlebar.append(title, controls);
+
+    const body = document.createElement("div");
+    body.className = "window-body";
+    body.innerHTML = '<p class="window-loading" role="status">Ladataan ohjelmaa...</p>';
+    windowElement.append(titlebar, body);
+
+    const state = { program: program, element: windowElement, body: body, previousBounds: null };
+    titlebar.addEventListener("pointerdown", function (event) {
+      beginDrag(event, state);
+    });
+    controls.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-window-action]");
+      if (button) setWindowAction(state, button.dataset.windowAction);
+    });
+    windowElement.addEventListener("pointerdown", function () {
+      focusWindow(state);
+    });
+    windowElement.addEventListener("click", function (event) {
+      const link = event.target.closest("a[href]");
+      if (!link || link.target === "_blank") return;
+      const url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      const route = routeForPath(url.pathname);
+      if (!route) return;
+      event.preventDefault();
+      emitOpen(route);
+    });
+    layer.appendChild(windowElement);
+    openWindows.set(program.id, state);
+    focusWindow(state);
+    return state;
+  }
+
+  function routeForPath(pathname) {
+    const path = pathname.replace(/\/+$/, "") || "/";
+    const routes = {
+      "/": "home",
+      "/chat": "chat",
+      "/meista": "about",
+      "/merch": "shop",
+      "/perustajat": "founders",
+      "/yhteystiedot": "contact"
+    };
+    return routes[path] || null;
+  }
+
+  async function openProgram(programId) {
+    const program = getProgram(programId);
+    const layer = document.getElementById("windowLayer");
+    if (!program || !layer) return;
+    const existing = openWindows.get(programId);
+    if (existing) {
+      focusWindow(existing);
+      return;
+    }
+    const state = createWindow(program, layer);
+    try {
+      const response = await fetch("/content/" + contentFiles[programId], { cache: "no-store" });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      state.body.innerHTML = await response.text();
+      state.body.dataset.loaded = "true";
+    } catch (error) {
+      state.body.replaceChildren();
+      const message = document.createElement("p");
+      message.className = "window-error";
+      message.setAttribute("role", "alert");
+      message.textContent = "Ohjelman lataus epäonnistui (" + error.message + ").";
+      state.body.appendChild(message);
+      document.getElementById("desktopStatus").textContent = "Virhe: " + program.label + " ei latautunut.";
+    }
+  }
+
+  function onKeydown(event) {
+    if (event.key !== "Escape") return;
+    const active = Array.from(openWindows.values()).find(function (state) {
+      return state.element.classList.contains("is-active");
+    });
+    if (active) {
+      event.preventDefault();
+      closeWindow(active);
+    }
   }
 
   function createShortcut(program) {
@@ -76,7 +298,11 @@
 
     desktop.append(shortcutGrid, windows, status);
     root.replaceChildren(desktop);
+    document.addEventListener("miau:open-program", function (event) {
+      openProgram(event.detail.id);
+    });
+    document.addEventListener("keydown", onKeydown);
   }
 
-  window.MiauDesktop = { init: init };
+  window.MiauDesktop = { init: init, openProgram: openProgram, routeForPath: routeForPath };
 })();
