@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  --screen: #050505;
+  --desktop: #111111;
+  --panel: #c0c0c0;
+  --panel-dark: #808080;
+  --panel-light: #ffffff;
+  --ink: #080808;
+  --navy: #000080;
+  --paper: #ffffff;
+  --font-ui: Tahoma, "MS Sans Serif", Arial, sans-serif;
+  --font-mono: "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
+body { overflow: hidden; background: var(--screen); color: var(--paper); font: 12px var(--font-ui); }
+button, input, select, textarea { font: inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 1px dotted currentColor;
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }

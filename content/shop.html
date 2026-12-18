@@ -1,0 +1,50 @@
+<section class="page-content page-shop" aria-labelledby="shop-title">
+  <header class="content-heading">
+    <p class="content-kicker">MIAU CLAN. / KAUPPA</p>
+    <h1 id="shop-title">Tuoteluettelo</h1>
+    <p>Tutustu miau clan. -fanituotteiden mallistoon ja valitse suosikkisi.</p>
+    <p class="shop-note">Tämä on esittelykassa. Oikeaa maksua ei veloiteta.</p>
+    <button class="cart-open" id="openCart" type="button" aria-haspopup="dialog" aria-controls="cartDialog">Ostoskori <span id="cartCount" aria-live="polite">0</span></button>
+  </header>
+  <div class="product-list" aria-label="Fanituotteet">
+    <article class="product" data-product="tee">
+      <div class="product-art"><img class="product-photo" src="/merch/photos/tee-black.svg" alt="Yksittäinen musta miau clan. -logolla varustettu T-paita edestä" loading="lazy"><img class="product-logo" src="/miauclanlogowhite.png" alt=""><span class="photo-coming">Logo T-paidan kuvat tulossa pian</span></div>
+      <div><h2>Logo T-paita</h2><p>24,90 €</p><label for="size-tee">Koko</label><select class="size-select" id="size-tee"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select><button class="add-button" type="button" data-add="tee">Lisää koriin</button></div>
+    </article>
+    <article class="product" data-product="hoodie">
+      <div class="product-art"><img class="product-photo" src="/merch/photos/hoodie.svg" alt="Yksittäinen harmaa miau clan. -logolla varustettu huppari edestä" loading="lazy"><img class="product-logo" src="/miauclanlogowhite.png" alt=""><span class="photo-coming">Hupparin tuotekuvat tulossa pian</span></div>
+      <div><h2>Logo-huppari</h2><p>54,90 €</p><label for="size-hoodie">Koko</label><select class="size-select" id="size-hoodie"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select><button class="add-button" type="button" data-add="hoodie">Lisää koriin</button></div>
+    </article>
+    <article class="product" data-product="tee-white">
+      <div class="product-art"><img class="product-photo" src="/merch/photos/tee-white.svg" alt="Yksittäinen valkoinen miau clan. -logolla varustettu T-paita edestä" loading="lazy"><img class="product-logo product-logo--dark" src="/miauclanlogowhite.png" alt=""><span class="photo-coming">Vaalean T-paidan kuvat tulossa pian</span></div>
+      <div><h2>Logo T-paita — vaalea</h2><p>24,90 €</p><label for="size-tee-white">Koko</label><select class="size-select" id="size-tee-white"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select><button class="add-button" type="button" data-add="tee-white">Lisää koriin</button></div>
+    </article>
+    <article class="product" data-product="jersey">
+      <div class="product-art product-art--jersey"><img class="product-photo" src="/merch/photos/jersey.svg" alt="Musta ja punainen miau clan. -pelipaita logolla, joukkuenimellä ja pelinumerolla 06" loading="lazy"><img class="product-logo" src="/miauclanlogowhite.png" alt=""><span class="photo-coming">Pelipaidan kuvat tulossa pian</span></div>
+      <div><h2>Miau clan. pelipaita</h2><p>44,90 €</p><label for="size-jersey">Koko</label><select class="size-select" id="size-jersey"><option value="S">S</option><option value="M" selected>M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select><button class="add-button" type="button" data-add="jersey">Lisää koriin</button></div>
+    </article>
+  </div>
+  <dialog class="shop-dialog" id="cartDialog" aria-labelledby="cartTitle">
+    <div class="dialog-head"><h2 id="cartTitle">Ostoskori</h2><button class="dialog-close" type="button" data-close="cartDialog" aria-label="Sulje ostoskori">×</button></div>
+    <div class="dialog-content" id="cartContent"></div>
+  </dialog>
+  <dialog class="shop-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
+    <div class="dialog-head"><h2 id="checkoutTitle">Kassa</h2><button class="dialog-close" type="button" data-close="checkoutDialog" aria-label="Sulje kassa">×</button></div>
+    <div class="dialog-content">
+      <form class="checkout-form" id="checkoutForm">
+        <div class="checkout-summary" id="checkoutSummary"></div>
+        <label for="orderName">Nimi</label><input id="orderName" name="name" autocomplete="off" placeholder="Miau Mallikas" required>
+        <label for="orderEmail">Sähköposti</label><input id="orderEmail" name="email" type="email" autocomplete="off" placeholder="miau@example.com" required>
+        <label for="orderAddress">Toimitusosoite</label><input id="orderAddress" name="address" autocomplete="off" placeholder="Esimerkkikatu 1, 00100 Helsinki" required>
+        <button class="checkout-button checkout-submit" type="submit">Vahvista tilaus</button>
+      </form>
+      <div class="order-success" id="orderSuccess" hidden aria-live="polite"></div>
+    </div>
+  </dialog>
+  <footer class="page-footer"><span>© 2026 miau clan.</span><nav class="social-links" aria-label="Sosiaalinen media">
+    <a href="https://discord.gg/rwxnvDMJyg">Discord</a>
+    <a href="https://x.com/miauclan">X</a>
+    <a href="https://www.twitch.tv/miauclantv">Twitch</a>
+    <a href="https://steamcommunity.com/groups/miauclann">Steam-ryhmä</a>
+  </nav></footer>
+</section>

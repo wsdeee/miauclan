@@ -1,0 +1,21 @@
+<section class="page-content page-chat" aria-labelledby="chat-title">
+  <header class="content-heading">
+    <p class="content-kicker">MIAU CLAN. / VERKKOKESKUSTELU</p>
+    <h1 id="chat-title">Yhteisöchat.</h1>
+    <p>Kirjoita vapaasti. Saat satunnaisen nimimerkin. Voit poistaa vain omat viestisi – chat on täysin anonyymi.</p>
+  </header>
+  <form id="chatForm" class="chat-form">
+    <label for="chatInput">Viesti</label>
+    <textarea id="chatInput" placeholder="Kirjoita viestisi tähän..." maxlength="250" rows="3" required></textarea>
+    <div class="form-actions"><span id="chatStatus" role="status" aria-live="polite">Yhdistetään chattiin…</span><button type="submit" id="submitBtn" disabled>Ladataan...</button></div>
+  </form>
+  <div id="chatBoard" class="chat-board" aria-live="polite">
+    <p class="empty-chat">Ladataan viestejä...</p>
+  </div>
+  <footer class="page-footer"><span>© 2026 miau clan.</span><nav class="social-links" aria-label="Sosiaalinen media">
+    <a href="https://discord.gg/rwxnvDMJyg">Discord</a>
+    <a href="https://x.com/miauclan">X</a>
+    <a href="https://www.twitch.tv/miauclantv">Twitch</a>
+    <a href="https://steamcommunity.com/groups/miauclann">Steam-ryhmä</a>
+  </nav></footer>
+</section>
