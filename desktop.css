@@ -184,3 +184,122 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     min-height: 180px;
   }
 }
+.taskbar {
+  position: absolute;
+  z-index: 10000;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-top: 2px solid #6f6f6f;
+  background: #252525;
+}
+.start-button, .taskbar-window, .taskbar-clock {
+  min-height: 32px;
+  border: 2px solid;
+  border-color: #fff #555 #555 #fff;
+  background: #c0c0c0;
+  color: #080808;
+  font: bold 12px var(--font-ui);
+}
+.start-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  cursor: default;
+}
+.start-button img { width: 20px; height: 20px; object-fit: contain; }
+.start-button:active, .start-button[aria-expanded="true"], .taskbar-window.is-active {
+  border-color: #555 #fff #fff #555;
+  padding-top: 4px;
+  padding-left: 10px;
+}
+.taskbar-windows {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: 4px;
+  overflow: hidden;
+}
+.taskbar-window {
+  min-width: 76px;
+  max-width: 190px;
+  flex: 1 1 130px;
+  overflow: hidden;
+  padding: 3px 8px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+.taskbar-window.is-minimized { color: #444; }
+.taskbar-clock {
+  display: grid;
+  min-width: 62px;
+  flex: none;
+  place-items: center;
+  padding: 2px 6px;
+  border-color: #555 #fff #fff #555;
+  font: 11px var(--font-mono);
+}
+.start-menu {
+  position: absolute;
+  z-index: 10001;
+  bottom: 46px;
+  left: 4px;
+  width: min(250px, calc(100vw - 8px));
+  padding: 4px;
+  border: 2px solid;
+  border-color: #fff #111 #111 #fff;
+  background: #c0c0c0;
+  color: #080808;
+  box-shadow: 2px 2px 0 #0009;
+}
+.start-menu-brand {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  background: #202020;
+  color: #fff;
+  font: bold 14px var(--font-mono);
+}
+.start-menu-brand img { width: 30px; height: 30px; object-fit: contain; }
+.start-menu-items { display: grid; gap: 1px; padding-top: 3px; }
+.start-menu-item {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #080808;
+  text-align: left;
+  font: 12px var(--font-ui);
+  cursor: default;
+}
+.start-menu-item:hover, .start-menu-item:focus-visible {
+  border-color: #000080;
+  background: #000080;
+  color: #fff;
+}
+.start-menu-item-icon { width: 22px; height: 22px; color: #111; }
+.start-menu-item:hover .start-menu-item-icon { color: #fff; }
+.start-menu-item-icon svg { width: 22px; height: 22px; }
+.start-menu-separator { height: 1px; margin: 3px 5px; background: #808080; box-shadow: 0 1px #fff; }
+@media (max-width: 520px) {
+  .taskbar { height: 46px; gap: 3px; padding: 4px; }
+  .start-button { padding: 3px 6px; }
+  .taskbar-window { min-width: 0; padding: 3px 5px; }
+  .taskbar-clock { min-width: 54px; padding: 2px 4px; }
+  .start-menu { bottom: 48px; }
+  .window-layer { inset: 0 0 46px; }
+}

@@ -238,6 +238,15 @@
 
   function onKeydown(event) {
     if (event.key !== "Escape") return;
+    const menu = document.getElementById("startMenu");
+    const startButton = document.getElementById("startButton");
+    if (menu && !menu.hidden) {
+      menu.hidden = true;
+      startButton.setAttribute("aria-expanded", "false");
+      startButton.focus();
+      event.preventDefault();
+      return;
+    }
     const active = Array.from(openWindows.values()).find(function (state) {
       return state.element.classList.contains("is-active");
     });
@@ -245,6 +254,115 @@
       event.preventDefault();
       closeWindow(active);
     }
+  }
+
+  function createTaskbar(desktop) {
+    const taskbar = document.createElement("footer");
+    taskbar.className = "taskbar";
+
+    const startButton = document.createElement("button");
+    startButton.id = "startButton";
+    startButton.className = "start-button";
+    startButton.type = "button";
+    startButton.setAttribute("aria-haspopup", "menu");
+    startButton.setAttribute("aria-expanded", "false");
+    startButton.setAttribute("aria-controls", "startMenu");
+    startButton.innerHTML = '<img src="/miauclanlogowhite.png" alt=""><span>Start</span>';
+
+    const buttons = document.createElement("nav");
+    buttons.id = "taskbarWindows";
+    buttons.className = "taskbar-windows";
+    buttons.setAttribute("aria-label", "Avoimet ikkunat");
+
+    const clock = document.createElement("time");
+    clock.id = "taskbarClock";
+    clock.className = "taskbar-clock";
+    clock.setAttribute("aria-label", "Paikallinen aika");
+    function updateClock() {
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = now.toLocaleTimeString("fi-FI", { hour: "2-digit", minute: "2-digit" });
+    }
+    updateClock();
+    window.setInterval(updateClock, 30000);
+
+    const menu = document.createElement("div");
+    menu.id = "startMenu";
+    menu.className = "start-menu";
+    menu.hidden = true;
+    menu.setAttribute("role", "menu");
+    menu.innerHTML =
+      '<div class="start-menu-brand"><img src="/miauclanlogowhite.png" alt=""><span>miau clan.</span></div>' +
+      '<div class="start-menu-items"></div>';
+    const menuItems = menu.querySelector(".start-menu-items");
+    programs.forEach(function (program) {
+      const item = document.createElement("button");
+      item.className = "start-menu-item";
+      item.type = "button";
+      item.role = "menuitem";
+      item.dataset.program = program.id;
+      item.innerHTML = '<span class="start-menu-item-icon" aria-hidden="true">' + icons[program.icon] + '</span><span>' + program.label + '</span>';
+      item.addEventListener("click", function () {
+        menu.hidden = true;
+        startButton.setAttribute("aria-expanded", "false");
+        emitOpen(program.id);
+      });
+      menuItems.appendChild(item);
+    });
+
+    const separator = document.createElement("div");
+    separator.className = "start-menu-separator";
+    separator.setAttribute("role", "separator");
+    menuItems.appendChild(separator);
+
+    const lockItem = document.createElement("button");
+    lockItem.className = "start-menu-item";
+    lockItem.type = "button";
+    lockItem.role = "menuitem";
+    lockItem.innerHTML = '<span class="start-menu-item-icon" aria-hidden="true">⏻</span><span>Lukitse työasema</span>';
+    lockItem.addEventListener("click", function () {
+      document.dispatchEvent(new CustomEvent("miau:lock"));
+    });
+    menuItems.appendChild(lockItem);
+
+    startButton.addEventListener("click", function () {
+      menu.hidden = !menu.hidden;
+      startButton.setAttribute("aria-expanded", String(!menu.hidden));
+      if (!menu.hidden) menuItems.querySelector(".start-menu-item").focus();
+    });
+    desktop.addEventListener("click", function (event) {
+      if (!menu.hidden && !event.target.closest("#startMenu") && !event.target.closest("#startButton")) {
+        menu.hidden = true;
+        startButton.setAttribute("aria-expanded", "false");
+      }
+    });
+    document.addEventListener("miau:windows-changed", function (event) {
+      buttons.replaceChildren();
+      event.detail.forEach(function (item) {
+        const button = document.createElement("button");
+        button.className = "taskbar-window";
+        button.type = "button";
+        button.dataset.program = item.id;
+        button.textContent = item.title;
+        button.title = item.title;
+        button.setAttribute("aria-pressed", String(item.active));
+        if (item.active) button.classList.add("is-active");
+        if (item.minimized) button.classList.add("is-minimized");
+        button.addEventListener("click", function () {
+          const state = openWindows.get(item.id);
+          if (!state) return;
+          if (state.element.classList.contains("is-active")) {
+            setWindowAction(state, "minimize");
+          } else {
+            focusWindow(state);
+          }
+        });
+        buttons.appendChild(button);
+      });
+    });
+
+    taskbar.append(startButton, buttons, clock);
+    desktop.append(taskbar, menu);
   }
 
   function createShortcut(program) {
@@ -297,6 +415,7 @@
     status.textContent = "miau clan. // paikallinen työasema";
 
     desktop.append(shortcutGrid, windows, status);
+    createTaskbar(desktop);
     root.replaceChildren(desktop);
     document.addEventListener("miau:open-program", function (event) {
       openProgram(event.detail.id);
