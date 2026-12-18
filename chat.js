@@ -17,6 +17,7 @@
   let userColor = null;
   let socket = null;
   let heartbeat = 0;
+  let reconnectTimer = 0;
   let activeRoot = null;
   let destroyed = false;
   let messageRef = 0;
@@ -238,15 +239,14 @@
     }
   }
 
-  function sendSocket(payload) {
-    if (socket && socket.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify(payload));
-    }
-  }
-
   function handleRealtime(message) {
-    if (message.event === "phx_reply" && message.payload && message.payload.status === "error") {
-      setStatus("Reaaliaikainen yhteys epäonnistui.", true);
+    if (destroyed) return;
+    if (message.event === "phx_reply" && message.payload) {
+      if (message.payload.status === "error") {
+        setStatus("Reaaliaikainen yhteys epäonnistui.", true);
+      } else if (message.payload.status === "ok") {
+        setStatus("Yhdistetty chattiin.", false);
+      }
       return;
     }
     if (message.event !== "postgres_changes" || !message.payload) return;
@@ -274,15 +274,17 @@
 
   async function connectRealtime() {
     const activeSession = await ensureSession();
+    if (destroyed) return;
     const endpoint = new URL(projectUrl);
     endpoint.protocol = endpoint.protocol === "https:" ? "wss:" : "ws:";
     endpoint.pathname = "/realtime/v1/websocket";
     endpoint.search = new URLSearchParams({ apikey: publicKey, vsn: "1.0.0" }).toString();
-    socket = new WebSocket(endpoint.toString());
-    socket.addEventListener("open", function () {
-      if (destroyed) return;
+    const channel = new WebSocket(endpoint.toString());
+    socket = channel;
+    channel.addEventListener("open", function () {
+      if (destroyed || socket !== channel) return;
       const reference = String(++messageRef);
-      sendSocket({
+      channel.send(JSON.stringify({
         topic: "realtime:public:messages",
         event: "phx_join",
         payload: {
@@ -296,32 +298,49 @@
         },
         ref: reference,
         join_ref: reference
-      });
-      setStatus("Yhdistetty chattiin.", false);
+      }));
       heartbeat = window.setInterval(function () {
-        sendSocket({
+        if (channel.readyState !== WebSocket.OPEN) return;
+        channel.send(JSON.stringify({
           topic: "phoenix",
           event: "heartbeat",
           payload: {},
           ref: String(++messageRef)
-        });
+        }));
       }, 25000);
     });
-    socket.addEventListener("message", function (event) {
+    channel.addEventListener("message", function (event) {
       try {
         handleRealtime(JSON.parse(event.data));
       } catch (error) {
         console.error("Virheellinen realtime-viesti:", error);
       }
     });
-    socket.addEventListener("error", function () {
-      if (!destroyed) setStatus("Reaaliaikainen yhteys ei ole käytettävissä.", true);
+    channel.addEventListener("error", function () {
+      if (!destroyed && socket === channel) setStatus("Reaaliaikainen yhteys ei ole käytettävissä.", true);
     });
-    socket.addEventListener("close", function () {
+    channel.addEventListener("close", function () {
+      if (socket !== channel) return;
+      socket = null;
       if (heartbeat) window.clearInterval(heartbeat);
       heartbeat = 0;
-      if (!destroyed) setStatus("Yhteys chattiin katkesi.", true);
+      if (!destroyed) {
+        setStatus("Yhteys chattiin katkesi. Yritetään uudelleen...", true);
+        scheduleReconnect();
+      }
     });
+  }
+
+  function scheduleReconnect() {
+    if (destroyed || reconnectTimer) return;
+    reconnectTimer = window.setTimeout(function () {
+      reconnectTimer = 0;
+      connectRealtime().catch(function (error) {
+        console.error("Chatin realtime-yhteys epäonnistui:", error);
+        setStatus("Reaaliaikainen yhteys epäonnistui. Yritetään uudelleen...", true);
+        scheduleReconnect();
+      });
+    }, 3000);
   }
 
   async function init(root) {
@@ -408,9 +427,12 @@
     destroyed = true;
     if (heartbeat) window.clearInterval(heartbeat);
     heartbeat = 0;
+    if (reconnectTimer) window.clearTimeout(reconnectTimer);
+    reconnectTimer = 0;
     if (socket) {
-      socket.close();
+      const currentSocket = socket;
       socket = null;
+      currentSocket.close();
     }
   }
 

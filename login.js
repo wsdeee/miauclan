@@ -82,9 +82,11 @@
     app.replaceChildren(screen);
     document.body.classList.add("login-active");
     input.focus();
+    let completing = false;
 
     form.addEventListener("submit", async function (event) {
       event.preventDefault();
+      if (completing) return;
       submit.disabled = true;
       error.textContent = "";
       try {
@@ -105,16 +107,33 @@
           input.focus();
           return;
         }
+        completing = true;
+        windowFrame.classList.add("is-success");
+        error.textContent = "Avaus myönnetty.";
+        const celebration = make("div", "login-celebration");
+        celebration.setAttribute("aria-hidden", "true");
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!prefersReducedMotion) {
+          ["#ff5555", "#ffcc33", "#44bb66", "#5599ff", "#cc66ff", "#fff"].forEach(function (color, index) {
+            const bit = make("span", "login-confetti");
+            bit.style.left = (8 + index * 16) + "%";
+            bit.style.backgroundColor = color;
+            bit.style.animationDelay = (index * 24) + "ms";
+            celebration.appendChild(bit);
+          });
+          screen.appendChild(celebration);
+        }
         try {
           sessionStorage.setItem(storageKey, "1");
         } catch (storageError) {
           // The current page can still open without persistent session storage.
         }
-        showDesktop();
+        submit.textContent = "Avataan...";
+        window.setTimeout(showDesktop, prefersReducedMotion ? 0 : 650);
       } catch (cryptoError) {
         error.textContent = cryptoError.message;
       } finally {
-        submit.disabled = false;
+        if (!completing) submit.disabled = false;
       }
     });
   }

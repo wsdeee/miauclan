@@ -60,6 +60,21 @@
     }));
   }
 
+  function showToast(message) {
+    const desktop = document.getElementById("desktop");
+    if (!desktop) return;
+    const previous = desktop.querySelector(".desktop-toast");
+    if (previous) previous.remove();
+    const toast = document.createElement("div");
+    toast.className = "desktop-toast";
+    toast.setAttribute("role", "status");
+    toast.textContent = message;
+    desktop.appendChild(toast);
+    window.setTimeout(function () {
+      toast.remove();
+    }, 2200);
+  }
+
   function focusWindow(state) {
     openWindows.forEach(function (windowState) {
       windowState.element.classList.remove("is-active");
@@ -141,6 +156,7 @@
   function createWindow(program, layer) {
     const windowElement = document.createElement("section");
     windowElement.className = "program-window is-active";
+    windowElement.dataset.program = program.id;
     windowElement.tabIndex = -1;
     windowElement.setAttribute("role", "dialog");
     windowElement.setAttribute("aria-label", program.label);
@@ -460,6 +476,9 @@
         openProgram(event.detail.id);
       });
       document.addEventListener("keydown", onKeydown);
+      document.addEventListener("miau:toast", function (event) {
+        showToast(event.detail);
+      });
       listenersBound = true;
     }
   }

@@ -127,6 +127,7 @@
         if (item) item.quantity += 1;
         else cart.push({ id: id, size: size, quantity: 1 });
         renderCart();
+        document.dispatchEvent(new CustomEvent("miau:toast", { detail: "Tuote lisätty ostoskoriin." }));
         button.textContent = "Lisätty koriin";
         window.setTimeout(function () {
           if (button.isConnected) button.textContent = "Lisää koriin";
