@@ -22,3 +22,79 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   outline-offset: 2px;
 }
 [hidden] { display: none !important; }
+
+.desktop {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--desktop);
+  background-image:
+    linear-gradient(90deg, transparent 49.9%, #ffffff08 50%, transparent 50.1%),
+    linear-gradient(transparent 49.9%, #ffffff08 50%, transparent 50.1%);
+  background-size: 4px 4px, 4px 4px;
+}
+.desktop-icons {
+  position: absolute;
+  inset: 14px auto 58px 14px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(6, minmax(70px, 82px));
+  align-content: start;
+  gap: 5px 10px;
+}
+.desktop-shortcut {
+  display: flex;
+  width: 82px;
+  min-height: 72px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  text-shadow: 1px 1px #000;
+  cursor: default;
+}
+.desktop-shortcut:hover, .desktop-shortcut:focus-visible, .desktop-shortcut.is-selected {
+  border-color: #9c9c9c;
+  background: #00008088;
+}
+.desktop-shortcut-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: #e9e9e9;
+  filter: drop-shadow(1px 1px #000);
+}
+.desktop-shortcut-icon svg { width: 32px; height: 32px; }
+.desktop-shortcut-label {
+  max-width: 76px;
+  font: 11px/1.2 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.desktop-status {
+  position: absolute;
+  right: 12px;
+  bottom: 56px;
+  max-width: min(45ch, calc(100vw - 24px));
+  padding: 4px 7px;
+  background: #0008;
+  color: #d4d4d4;
+  font: 11px/1.35 var(--font-mono);
+}
+@media (max-width: 520px) {
+  .desktop-icons {
+    inset: 8px 8px 62px;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    justify-items: center;
+    gap: 4px;
+  }
+  .desktop-shortcut { width: 76px; min-height: 68px; }
+  .desktop-status { right: 8px; bottom: 58px; }
+}
