@@ -5,6 +5,7 @@
   const expectedDigest = "16b5cb5015edb0d239a8acfd61c94921ec568d5b5738bd7ed0e4d815867d6e7a";
   const storageKey = "miau_desktop_unlocked";
   const app = document.getElementById("app");
+  let loginSnowVisibilityHandler = null;
 
   function make(element, className, text) {
     const node = document.createElement(element);
@@ -13,7 +14,17 @@
     return node;
   }
 
+  function stopLoginSnow() {
+    if (loginSnowVisibilityHandler) {
+      document.removeEventListener("visibilitychange", loginSnowVisibilityHandler);
+      loginSnowVisibilityHandler = null;
+    }
+    const screen = app.querySelector(".login-screen");
+    if (screen) screen.classList.add("is-snow-stopped");
+  }
+
   function showDesktop() {
+    stopLoginSnow();
     document.body.classList.remove("login-active");
     document.body.classList.add("desktop-session");
     window.MiauDesktop.init();
@@ -22,6 +33,7 @@
   }
 
   function lockDesktop() {
+    stopLoginSnow();
     if (window.MiauDesktop && typeof window.MiauDesktop.shutdown === "function") {
       window.MiauDesktop.shutdown();
     }
@@ -40,6 +52,7 @@
   }
 
   function renderLogin() {
+    stopLoginSnow();
     const screen = make("main", "login-screen");
     screen.setAttribute("aria-label", "Kirjautuminen");
     const windowFrame = make("section", "login-window");
@@ -84,6 +97,11 @@
     screen.appendChild(windowFrame);
     app.replaceChildren(screen);
     document.body.classList.add("login-active");
+    loginSnowVisibilityHandler = function () {
+      screen.classList.toggle("is-hidden", document.hidden);
+    };
+    document.addEventListener("visibilitychange", loginSnowVisibilityHandler);
+    loginSnowVisibilityHandler();
     input.focus();
     let completing = false;
 
@@ -110,6 +128,7 @@
           input.focus();
           return;
         }
+        stopLoginSnow();
         completing = true;
         windowFrame.classList.add("is-success");
         error.textContent = "Avaus myönnetty.";
