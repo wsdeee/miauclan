@@ -21,12 +21,12 @@
   const featureFiles = { chat: "/chat.js", shop: "/shop.js" };
   const featureLoads = new Map();
   const icons = {
-    computer: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M3 4h26v19H3z"/><path fill="#000080" d="M5 6h22v15H5z"/><path fill="#d4d0c8" stroke="#111" d="M12 23h8v4h4v2H8v-2h4z"/></svg>',
-    chat: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M4 5h24v18H15l-7 6v-6H4z"/><path stroke="#000080" stroke-width="2" d="M8 11h16M8 16h12"/></svg>',
-    shop: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d4d0c8" stroke="#111" d="M5 12h22l-2 16H7z"/><path fill="#800000" stroke="#111" d="M3 7h26l-2 7H5z"/><path fill="none" stroke="#111" stroke-width="2" d="M11 12V9a5 5 0 0 1 10 0v3"/></svg>',
-    info: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#c0c0c0" stroke="#111" d="M5 2h17l6 6v22H5z"/><path fill="#fff" stroke="#777" d="M21 2v7h7"/><path fill="#000080" d="M14 13h4v2h-1v6h1v2h-5v-2h1v-6h-1zM14 8h4v3h-4z"/></svg>',
-    people: '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="10" r="5" fill="#e1ba91" stroke="#111"/><circle cx="23" cy="12" r="4" fill="#e1ba91" stroke="#111"/><path fill="#000080" stroke="#111" d="M2 28v-4a9 9 0 0 1 18 0v4z"/><path fill="#800000" stroke="#111" d="M19 27v-3a7 7 0 0 1 12 0v3z"/></svg>',
-    mail: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d4d0c8" stroke="#111" d="M3 7h26v19H3z"/><path fill="none" stroke="#000080" stroke-width="2" d="m4 8 12 10L28 8M4 25l9-8m15 8-9-8"/></svg>'
+    computer: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="5" width="40" height="29" rx="4" fill="#d8eaf3" stroke="#fff" stroke-width="2"/><rect x="8" y="9" width="32" height="21" rx="2" fill="#258dcc"/><path d="M23 34v6m-8 2h18" stroke="#e9f8ff" stroke-width="3" stroke-linecap="round"/></svg>',
+    chat: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8h32a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H23L11 44v-8H8a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z" fill="#278fce" stroke="#fff" stroke-width="2"/><path d="M13 18h22M13 25h17" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+    shop: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 17h30l-3 25H12L9 17Z" fill="#e1f1f8" stroke="#fff" stroke-width="2"/><path d="M17 19v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#4aa5d2" stroke-width="3"/><path d="M18 29h12" stroke="#4aa5d2" stroke-width="3" stroke-linecap="round"/></svg>',
+    info: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#348fce" stroke="#fff" stroke-width="2"/><path d="M24 21v12m0-19v1" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+    people: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="16" r="8" fill="#ffe4c5" stroke="#fff" stroke-width="2"/><circle cx="34" cy="19" r="6" fill="#ffe4c5" stroke="#fff" stroke-width="2"/><path d="M3 42v-4a15 15 0 0 1 30 0v4H3Z" fill="#398fc5" stroke="#fff" stroke-width="2"/><path d="M32 29a11 11 0 0 1 13 11v2H34" fill="#4a9fda" stroke="#fff" stroke-width="2"/></svg>',
+    mail: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="29" rx="4" fill="#e6f4fb" stroke="#fff" stroke-width="2"/><path d="m6 13 18 15 18-15" fill="none" stroke="#3b9dd3" stroke-width="3" stroke-linejoin="round"/><path d="m7 36 12-10m22 10L29 26" stroke="#79b8db" stroke-width="2"/></svg>'
   };
   const openWindows = new Map();
   let nextZIndex = 10;
@@ -168,7 +168,11 @@
     titlebar.className = "window-titlebar";
     const title = document.createElement("span");
     title.className = "window-title";
-    title.textContent = program.label + " — miau clan.";
+    const titleIcon = document.createElement("span");
+    titleIcon.className = "window-title-icon";
+    titleIcon.setAttribute("aria-hidden", "true");
+    titleIcon.innerHTML = icons[program.icon];
+    title.append(titleIcon, document.createTextNode(program.label + " — miau clan."));
 
     const controls = document.createElement("div");
     controls.className = "window-controls";
@@ -261,7 +265,9 @@
       message.setAttribute("role", "alert");
       message.textContent = "Ohjelman lataus epäonnistui (" + error.message + ").";
       state.body.appendChild(message);
-      document.getElementById("desktopStatus").textContent = "Virhe: " + program.label + " ei latautunut.";
+      const status = document.getElementById("desktopStatus");
+      status.textContent = "Virhe: " + program.label + " ei latautunut.";
+      status.classList.add("is-visible");
     }
   }
 

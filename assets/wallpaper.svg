@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#9de8f7"/>
+      <stop offset=".48" stop-color="#5ab4dc"/>
+      <stop offset="1" stop-color="#21669d"/>
+    </linearGradient>
+    <linearGradient id="horizon" x2="0" y2="1">
+      <stop stop-color="#b8f5e5" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#278eae" stop-opacity=".05"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff" stop-opacity=".9"/>
+      <stop offset=".25" stop-color="#efffff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hill" x2="0" y2="1">
+      <stop stop-color="#4cc6ad"/>
+      <stop offset="1" stop-color="#176889"/>
+    </linearGradient>
+    <linearGradient id="hill2" x2="0" y2="1">
+      <stop stop-color="#a4ebca"/>
+      <stop offset="1" stop-color="#318d9d"/>
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1450" cy="250" r="360" fill="url(#sun)"/>
+  <ellipse cx="820" cy="180" rx="540" ry="130" fill="#fff" opacity=".14" filter="url(#soft)"/>
+  <path d="M0 530C270 445 510 474 730 566s370 82 586-10 372-117 604-37v561H0Z" fill="url(#horizon)"/>
+  <path d="M0 685c254-124 454-112 676-27 228 87 416 85 653-37 214-110 394-125 591-55v514H0Z" fill="url(#hill2)" opacity=".8"/>
+  <path d="M0 805c254-80 479-80 689 10 247 106 470 103 704-4 199-92 352-106 527-47v316H0Z" fill="url(#hill)"/>
+  <path d="M0 910c281-79 486-60 701 18 244 88 483 60 678-21 211-88 371-66 541-18v191H0Z" fill="#15577e" opacity=".44"/>
+  <path d="M0 635c282-97 488-54 709 33 205 81 393 79 602-11 221-95 390-104 609-39" fill="none" stroke="#d7fff1" stroke-opacity=".35" stroke-width="5"/>
+  <path d="M0 806c270-80 481-66 696 14 248 93 469 91 704-3 203-82 363-97 520-51" fill="none" stroke="#e1fff5" stroke-opacity=".28" stroke-width="4"/>
+</svg>
