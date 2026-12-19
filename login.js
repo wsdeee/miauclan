@@ -22,6 +22,9 @@
   }
 
   function lockDesktop() {
+    if (window.MiauDesktop && typeof window.MiauDesktop.shutdown === "function") {
+      window.MiauDesktop.shutdown();
+    }
     if (window.MiauChat && typeof window.MiauChat.destroy === "function") {
       window.MiauChat.destroy();
     }
@@ -38,15 +41,15 @@
 
   function renderLogin() {
     const screen = make("main", "login-screen");
-    screen.setAttribute("aria-label", "LOGIN.EXE kirjautuminen");
+    screen.setAttribute("aria-label", "Kirjautuminen");
     const windowFrame = make("section", "login-window");
-    windowFrame.setAttribute("aria-labelledby", "loginTitle");
+    windowFrame.setAttribute("aria-label", "Kirjautumisikkuna");
 
     const titlebar = make("div", "login-titlebar");
     const titleIcon = make("img");
     titleIcon.src = "/miauclanlogowhite.png";
     titleIcon.alt = "";
-    titlebar.append(titleIcon, make("span", "", "LOGIN.EXE"));
+    titlebar.append(titleIcon);
 
     const body = make("div", "login-body");
     const brand = make("div", "login-brand");

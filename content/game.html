@@ -1,0 +1,22 @@
+<section class="game-shell" data-game-shell>
+  <div class="game-toolbar" role="toolbar" aria-label="Pelin hallinta">
+    <details class="game-menu">
+      <summary>Peli</summary>
+      <div class="game-menu-items">
+        <button type="button" data-game-action="new">Uusi peli</button>
+      </div>
+    </details>
+    <button class="game-control" type="button" data-game-action="pause" aria-pressed="false">Tauko</button>
+    <button class="game-control" type="button" data-game-action="best">Parhaat tulokset</button>
+    <div class="game-options" data-game-options></div>
+  </div>
+  <div class="game-stage" data-game-stage tabindex="0" aria-label="Pelin alue"></div>
+  <p class="game-status" data-game-status role="status" aria-live="polite"></p>
+  <dialog class="game-dialog" data-game-dialog aria-labelledby="gameDialogTitle">
+    <div class="game-dialog-content">
+      <h2 id="gameDialogTitle" data-dialog-title></h2>
+      <p data-dialog-message></p>
+      <button class="game-control" type="button" data-game-action="dialog-close">Sulje</button>
+    </div>
+  </dialog>
+</section>
