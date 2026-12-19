@@ -40,6 +40,11 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffcf52; o
   align-content: start;
   gap: 8px 10px;
 }
+.desktop-icons.is-positioned {
+  right: 12px;
+  display: block;
+}
+.desktop-icons.is-positioned > .desktop-shortcut { position: absolute; }
 .desktop-shortcut {
   display: flex;
   width: 88px;
@@ -57,6 +62,8 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffcf52; o
   text-shadow: 0 1px 3px #072642, 0 0 6px #072642;
   cursor: pointer;
   transition: background .16s ease, border-color .16s ease, transform .16s ease;
+  touch-action: none;
+  user-select: none;
 }
 .desktop-shortcut:hover, .desktop-shortcut:focus-visible, .desktop-shortcut.is-selected {
   border-color: rgba(255,255,255,.62);
@@ -64,6 +71,7 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffcf52; o
   box-shadow: inset 0 0 12px rgba(255,255,255,.18), 0 5px 16px rgba(10,52,83,.2);
 }
 .desktop-shortcut:active { transform: scale(.97); }
+.desktop-shortcut.is-dragging { z-index: 4; cursor: grabbing; transition: none; }
 .desktop-shortcut-icon { display: grid; width: 46px; height: 46px; place-items: center; filter: drop-shadow(0 3px 4px rgba(0,27,55,.4)); }
 .desktop-shortcut-icon svg { width: 44px; height: 44px; }
 .desktop-shortcut-label { max-width: 82px; overflow-wrap: anywhere; font-size: 12px; line-height: 1.15; }
@@ -117,6 +125,22 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffcf52; o
   height: calc(100% - 20px) !important;
 }
 .program-window.is-minimized { display: none; }
+.window-resize-handle {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+.window-resize-handle:focus-visible { z-index: 12; outline: 3px solid #ffcf52; outline-offset: -3px; }
+.resize-n { top: 0; right: 14px; left: 14px; height: 9px; cursor: n-resize; }
+.resize-e { top: 14px; right: 0; bottom: 14px; width: 9px; cursor: e-resize; }
+.resize-s { right: 14px; bottom: 0; left: 14px; height: 9px; cursor: s-resize; }
+.resize-w { top: 14px; bottom: 14px; left: 0; width: 9px; cursor: w-resize; }
+.resize-ne, .resize-se, .resize-sw, .resize-nw { z-index: 6; width: 14px; height: 14px; }
+.resize-ne { top: 0; right: 0; cursor: ne-resize; }
+.resize-se { right: 0; bottom: 0; cursor: se-resize; }
+.resize-sw { bottom: 0; left: 0; cursor: sw-resize; }
+.resize-nw { top: 0; left: 0; cursor: nw-resize; }
+.program-window.is-maximized .window-resize-handle { display: none; }
 .window-titlebar {
   display: flex;
   min-height: 43px;
@@ -498,11 +522,13 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffcf52; o
 @media (max-width: 700px) {
   :root { --taskbar-height: 56px; }
   .desktop-icons { inset: 8px 8px auto; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; justify-items: center; gap: 2px; }
+  .desktop-icons.is-positioned { inset: 8px 8px calc(var(--taskbar-height) + env(safe-area-inset-bottom, 0px) + 8px); }
   .desktop-shortcut { width: min(82px, 100%); min-height: 69px; padding: 3px; }
   .desktop-shortcut-icon, .desktop-shortcut-icon svg { width: 38px; height: 38px; }
   .desktop-shortcut-label { font-size: 11px; }
   .desktop-status { top: auto; right: auto; bottom: calc(var(--taskbar-height) + env(safe-area-inset-bottom, 0px) + 8px); left: 8px; max-width: min(110px, 30vw); padding: 5px 8px; font-size: 9px; }
   .program-window { left: 7px !important; top: 7px !important; width: calc(100% - 14px) !important; height: calc(100% - 14px) !important; min-width: 0; min-height: 0; border-radius: 8px; }
+  .window-resize-handle { display: none; }
   .window-titlebar { min-height: 42px; padding-left: 9px; }
   .window-control { width: 28px; }
   .taskbar { gap: 5px; padding-right: 6px; padding-left: 6px; }
@@ -539,4 +565,243 @@ textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #ffcf52; o
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
   }
+}
+
+.start-menu-group {
+  display: grid;
+  gap: 2px;
+  padding-top: 5px;
+}
+.start-menu-group-title {
+  margin: 3px 10px 0;
+  color: #4381a2;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.taskbar-window {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.taskbar-window-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.taskbar-window-icon svg { width: 100%; height: 100%; }
+.taskbar-window-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+.game-shell {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px;
+  color: #23465d;
+}
+.game-toolbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.game-menu { position: relative; }
+.game-menu summary, .game-control, .game-select {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border: 1px solid #91b9d1;
+  border-radius: 6px;
+  background: linear-gradient(#fff, #d6edf9);
+  color: #174e70;
+  box-shadow: inset 0 1px #fff, 0 2px 4px rgba(27,82,113,.12);
+  font-weight: 650;
+  cursor: pointer;
+}
+.game-menu summary { list-style: none; }
+.game-menu summary::-webkit-details-marker { display: none; }
+.game-menu summary::after { margin-left: 8px; content: "▾"; }
+.game-menu[open] summary::after { content: "▴"; }
+.game-menu-items {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 155px;
+  padding: 5px;
+  border: 1px solid #a9cadc;
+  border-radius: 7px;
+  background: #f7fcff;
+  box-shadow: 0 8px 20px rgba(18,66,96,.2);
+}
+.game-menu-items button {
+  width: 100%;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #174e70;
+  text-align: left;
+  cursor: pointer;
+}
+.game-menu-items button:hover { background: #dceffa; }
+.game-control:hover, .game-menu summary:hover { background: linear-gradient(#fff, #c0e8fa); }
+.game-options { display: flex; min-width: 0; align-items: center; gap: 6px; }
+.game-select { max-width: 170px; padding: 5px 9px; }
+.game-stage {
+  display: grid;
+  min-width: 0;
+  min-height: 180px;
+  flex: 1;
+  place-items: center;
+  overflow: auto;
+  padding: 9px;
+  border: 1px solid rgba(95,150,182,.42);
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 35%, #fff, #e8f5fb);
+  box-shadow: inset 0 1px 5px rgba(41,104,142,.08);
+  overscroll-behavior: contain;
+  touch-action: manipulation;
+}
+.game-hint { margin: 0; color: #597487; font-size: 12px; }
+.game-status {
+  min-height: 22px;
+  margin: 0;
+  color: #35647e;
+  font-size: 12px;
+  font-weight: 600;
+}
+.game-status.is-error { color: #a42e31; }
+.game-dialog {
+  width: min(390px, calc(100% - 28px));
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  background: #f4fbff;
+  color: #183d56;
+  box-shadow: 0 20px 60px rgba(0,28,54,.42);
+}
+.game-dialog::backdrop { background: rgba(4,27,48,.48); backdrop-filter: blur(2px); }
+.game-dialog-content { display: grid; justify-items: center; gap: 9px; padding: 22px; text-align: center; }
+.game-dialog-content h2 { margin: 0; color: #16476a; }
+.game-dialog-content p { margin: 0 0 5px; }
+
+.snake-board {
+  display: grid;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  grid-template-columns: repeat(var(--game-columns), minmax(0, 1fr));
+  gap: 1px;
+  padding: 4px;
+  border: 1px solid #83b3cf;
+  border-radius: 7px;
+  background: #badbea;
+  touch-action: none;
+}
+.snake-cell { min-width: 0; min-height: 0; border-radius: 2px; background: #edf7fb; }
+.snake-cell.is-snake { background: #48a36d; box-shadow: inset 0 1px rgba(255,255,255,.48); }
+.snake-cell.is-snake-head { background: #22734b; box-shadow: inset 0 1px rgba(255,255,255,.55); }
+.snake-cell.is-food { border-radius: 50%; background: #e16d68; box-shadow: inset 0 1px rgba(255,255,255,.7); }
+
+.mine-board {
+  display: grid;
+  width: 100%;
+  max-width: 640px;
+  grid-template-columns: repeat(var(--mine-columns), minmax(0, 1fr));
+  gap: 2px;
+  align-content: center;
+  padding: 4px;
+  border: 1px solid #86a9bc;
+  border-radius: 5px;
+  background: #a8c4d2;
+}
+.mine-cell {
+  display: grid;
+  min-width: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 2px;
+  background: linear-gradient(#fff, #c9e2ef);
+  color: #27628a;
+  font-size: clamp(8px, 2vw, 15px);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.mine-cell:hover:not(.is-revealed) { background: #bce7f8; }
+.mine-cell.is-revealed { border-color: #b9cbd4; background: #eaf3f7; cursor: default; }
+.mine-cell.is-flagged { color: #cb5755; }
+.mine-cell.is-mine { background: #f5c2bc; color: #9c3333; }
+.mine-cell[data-number="1"] { color: #1976c2; }
+.mine-cell[data-number="2"] { color: #328047; }
+.mine-cell[data-number="3"] { color: #c34942; }
+.mine-cell[data-number="4"] { color: #5b4b96; }
+
+.memory-board {
+  display: grid;
+  width: min(100%, 480px);
+  grid-template-columns: repeat(var(--memory-columns), minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 10px);
+}
+.memory-card {
+  display: grid;
+  min-width: 0;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 8%;
+  border: 1px solid #78aaca;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #70b7dc, #368ab9);
+  color: #fff;
+  box-shadow: inset 0 1px rgba(255,255,255,.7), 0 3px 8px rgba(31,85,117,.13);
+  font-size: clamp(18px, 5vw, 32px);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .14s ease, background .14s ease;
+}
+.memory-card:hover { transform: translateY(-2px); }
+.memory-card.is-open { background: linear-gradient(#fff, #e4f3fa); }
+.memory-card.is-matched { border-color: #88c7a0; background: #e6f7ec; cursor: default; }
+.memory-card svg { width: 100%; height: 100%; }
+.memory-card.is-matched:hover { transform: none; }
+
+.breakout-canvas {
+  display: block;
+  width: min(100%, 760px);
+  height: auto;
+  aspect-ratio: 16 / 10.5;
+  border: 1px solid #9dbfd2;
+  border-radius: 8px;
+  box-shadow: 0 5px 16px rgba(31,85,117,.14);
+  touch-action: none;
+}
+
+@media (max-width: 700px) {
+  .game-shell { gap: 7px; padding: 10px; }
+  .game-toolbar { gap: 5px; }
+  .program-window:not(.is-active) { visibility: hidden; }
+  .program-window.is-active { background: rgba(225,243,253,.97); }
+  .game-menu summary, .game-control, .game-select { min-height: 44px; padding: 6px 9px; font-size: 12px; }
+  .game-options { flex: 1 1 100%; }
+  .game-select { width: 100%; max-width: none; }
+  .game-stage { min-height: 140px; padding: 5px; }
+  .game-hint { font-size: 11px; }
+  .snake-board { width: min(100%, 430px, calc(100dvh - 300px)); gap: 0; padding: 2px; }
+  .mine-board { gap: 1px; padding: 2px; }
+  .mine-cell { border-width: 1px; font-size: clamp(7px, 2.5vw, 12px); }
+  .memory-board { width: min(100%, 380px); gap: 5px; }
+  .memory-card { border-radius: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-card { transition: none; }
 }
